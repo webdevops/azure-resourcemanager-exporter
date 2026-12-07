@@ -425,7 +425,8 @@ func (m *MetricsCollectorAzureRmCosts) sendCostQuery(ctx context.Context, logger
 		RetryDelay:    30 * time.Second,
 		MaxRetryDelay: 2 * time.Minute,
 	}
-	clientOpts.PerCallPolicies = append(clientOpts.PerCallPolicies, metrics.CostRateLimitPolicy{Logger: logger})
+	clientTypePolicy := metrics.CostClientTypePolicy{ClientType: Config.Collectors.Costs.ClientType}
+	clientOpts.PerCallPolicies = append(clientOpts.PerCallPolicies, clientTypePolicy, metrics.CostRateLimitPolicy{Logger: logger})
 
 	client, err := armcostmanagement.NewQueryClient(AzureClient.GetCred(), clientOpts)
 	if err != nil {
@@ -438,7 +439,9 @@ func (m *MetricsCollectorAzureRmCosts) sendCostQuery(ctx context.Context, logger
 	}
 
 	// Set up the pipeline for paging.
-	pl, err := armruntime.NewPipeline("azurerm-costs", gitTag, AzureClient.GetCred(), runtime.PipelineOptions{}, AzureClient.NewArmClientOptions())
+	pagerOpts := AzureClient.NewArmClientOptions()
+	pagerOpts.PerCallPolicies = append(pagerOpts.PerCallPolicies, clientTypePolicy)
+	pl, err := armruntime.NewPipeline("azurerm-costs", gitTag, AzureClient.GetCred(), runtime.PipelineOptions{}, pagerOpts)
 	if err != nil {
 		panic(err.Error())
 	}

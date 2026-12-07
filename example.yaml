@@ -74,6 +74,10 @@ collectors:
   costs:
     scrapeTime: 60m
 
+    # optional: sent as Cost Management "ClientType" header so queries get their own
+    # rate limit bucket instead of the shared (often exhausted) "Default" one
+    # clientType: azure-resourcemanager-exporter
+
     queries:
       - # name of metric (azurerm_costs_${name})
         name: by_resourceGroup
