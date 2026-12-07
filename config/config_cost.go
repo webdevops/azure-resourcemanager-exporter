@@ -14,6 +14,10 @@ type (
 
 		RequestDelay time.Duration `json:"requestDelay"`
 
+		// ClientType is sent as the Cost Management "ClientType" header to get a dedicated
+		// rate-limit bucket instead of the shared "Default" one.
+		ClientType string `json:"clientType"`
+
 		Queries []CollectorCostsQuery `json:"queries"`
 	}
 

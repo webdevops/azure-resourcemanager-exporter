@@ -32,3 +32,15 @@ func (p CostRateLimitPolicy) checkFoRateLimit(name, header string, resp *http.Re
 		p.Logger.Debug(`detected ratelimit`, slog.String("name", name), slog.String("value", val))
 	}
 }
+
+// CostClientTypePolicy sets the Cost Management "ClientType" header.
+type CostClientTypePolicy struct {
+	ClientType string
+}
+
+func (p CostClientTypePolicy) Do(req *policy.Request) (*http.Response, error) {
+	if p.ClientType != "" {
+		req.Raw().Header.Set("ClientType", p.ClientType)
+	}
+	return req.Next()
+}
